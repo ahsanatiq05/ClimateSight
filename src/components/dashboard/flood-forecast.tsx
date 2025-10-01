@@ -1,6 +1,7 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -33,7 +34,7 @@ function SubmitButton() {
 }
 
 export default function FloodForecast() {
-  const [state, formAction] = useFormState(getFloodForecastAction, initialState);
+  const [state, formAction] = useActionState(getFloodForecastAction, initialState);
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
