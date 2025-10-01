@@ -2,7 +2,7 @@ import React from 'react';
 import { SidebarGroup, SidebarGroupLabel, SidebarMenu, SidebarMenuItem } from "@/components/ui/sidebar";
 import { getDisasterAlerts } from "@/services/disaster-alert-service";
 import { cn } from "@/lib/utils";
-import { AlertTriangle, Sun, Waves, Mountain, Zap } from "lucide-react";
+import { AlertTriangle, Sun, Waves, Mountain, Zap, Speaker, Flame } from "lucide-react";
 import type { DisasterAlert } from '@/lib/types';
 
 const iconMap: Record<DisasterAlert['type'], React.ElementType> = {
@@ -11,6 +11,8 @@ const iconMap: Record<DisasterAlert['type'], React.ElementType> = {
   'Earthquake': AlertTriangle,
   'Drought': Sun,
   'Volcano': Mountain,
+  'Tsunami': Speaker,
+  'Wildfire': Flame,
 };
 
 const severityColorMap = {

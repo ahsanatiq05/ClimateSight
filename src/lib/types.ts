@@ -19,7 +19,7 @@ export interface Wildfire {
 
 export interface DisasterAlert {
   id: string;
-  type: 'Tropical Cyclone' | 'Flood' | 'Earthquake' | 'Drought' | 'Volcano';
+  type: 'Tropical Cyclone' | 'Flood' | 'Earthquake' | 'Drought' | 'Volcano' | 'Tsunami' | 'Wildfire';
   title: string;
   severity: 'Orange' | 'Red' | 'Green';
   date: string;
