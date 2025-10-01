@@ -1,27 +1,35 @@
 'use client';
 import { useState, useEffect } from 'react';
-import Image from 'next/image';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { MapContainer, TileLayer, Marker, Popup, Circle, Polygon, LayerGroup } from 'react-leaflet';
+import 'leaflet/dist/leaflet.css';
+import L from 'leaflet';
 import type { MapLayers } from '@/lib/types';
 import { getEarthquakeData } from '@/services/earthquake-service';
 import { getWildfireData } from '@/services/wildfire-service';
 import { getFloodZoneData } from '@/services/flood-data-service';
+import { Flame, Waves, Wind } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Wind } from 'lucide-react';
+
+
+// Fix for default icon path in Leaflet
+delete (L.Icon.Default.prototype as any)._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon-2x.png',
+  iconUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-icon.png',
+  shadowUrl: 'https://unpkg.com/leaflet@1.7.1/dist/images/marker-shadow.png',
+});
+
+
+const wildfireIcon = new L.Icon({
+    iconUrl: `data:image/svg+xml;base64,${btoa('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="orange" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2z"/><path d="M11.783 15.854c-1.12 0-2.315-.416-3.43-1.25a6.012 6.012 0 0 1-2.435-3.083 5.987 5.987 0 0 1-1.834-4.571c.029-1.42.34-2.821.918-4.11a.5.5 0 0 1 .85.49c-.523 1.152-.822 2.433-.804 3.75.014.835.25 1.66.68 2.4.444.76.99 1.43 1.613 1.98s1.316.983 2.067 1.294a5.216 5.216 0 0 0 2.918.062c.594-.213 1.155-.525 1.67-.918.514-.393.97-.86 1.362-1.385.391-.525.71-1.1.95-1.708.238-.608.395-1.25.466-1.9.07-.65.05-1.3-.06-1.95a.5.5 0 0 1 .98-.2c.13.75.15 1.5.08 2.25a5.114 5.114 0 0 1-.54 2.19c-.316.68-.72 1.31-1.2 1.85-.48.54-1.03.99-1.63 1.33a5.55 5.55 0 0 1-3.73.51z"/></svg>')}`,
+    iconSize: [24, 24],
+});
 
 interface MapViewProps {
   layers: MapLayers;
 }
 
-const mapProjection = (lat: number, lng: number) => {
-    // A simple Mercator-like projection
-    const x = (lng + 180) / 360 * 100;
-    const y = (90 - lat) / 180 * 100;
-    return { x, y };
-}
-
 export default function MapView({ layers }: MapViewProps) {
-  const mapImage = PlaceHolderImages.find(img => img.id === 'map-background');
   const [earthquakes, setEarthquakes] = useState<any[]>([]);
   const [wildfires, setWildfires] = useState<any[]>([]);
   const [floodZones, setFloodZones] = useState<any[]>([]);
@@ -29,14 +37,9 @@ export default function MapView({ layers }: MapViewProps) {
 
   useEffect(() => {
     // Generate positions on client to avoid hydration mismatch
-    const eqData = getEarthquakeData().map(e => ({ ...e, ...mapProjection(e.coords.lat, e.coords.lng) }));
-    setEarthquakes(eqData);
-
-    const wfData = getWildfireData().map(w => ({ ...w, ...mapProjection(w.lat, w.lng) }));
-    setWildfires(wfData);
-
-    const fzData = getFloodZoneData().map(fz => fz.map(p => mapProjection(p.lat, p.lng)));
-    setFloodZones(fzData);
+    setEarthquakes(getEarthquakeData());
+    setWildfires(getWildfireData());
+    setFloodZones(getFloodZoneData());
     
     setWindData(Array.from({ length: 30 }).map(() => ({
       x: Math.random() * 100,
@@ -46,63 +49,67 @@ export default function MapView({ layers }: MapViewProps) {
     })));
   }, []);
 
-  if (!mapImage) return <div className="flex h-full w-full items-center justify-center bg-muted">Map not available.</div>;
+  if (typeof window === 'undefined') {
+    return <div className="flex h-full w-full items-center justify-center bg-muted">Loading map...</div>;
+  }
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-background">
-      <Image
-        src={mapImage.imageUrl}
-        alt={mapImage.description}
-        fill
-        className="object-cover"
-        data-ai-hint={mapImage.imageHint}
-        priority
-      />
-      <div className="absolute inset-0 bg-black/40" />
+      <MapContainer center={[20, 0]} zoom={2} style={{ height: '100%', width: '100%', backgroundColor: '#18181b' }}>
+        <TileLayer
+          url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+        />
+        
+        <LayerGroup>
+            {layers.earthquakes && earthquakes.map(eq => (
+                <Circle
+                    key={eq.id}
+                    center={[eq.coords.lat, eq.coords.lng]}
+                    pathOptions={{ color: 'red', fillColor: '#f03', fillOpacity: 0.5 }}
+                    radius={eq.magnitude * 20000}
+                >
+                    <Popup>
+                        Magnitude {eq.magnitude.toFixed(1)}: {eq.place}
+                    </Popup>
+                </Circle>
+            ))}
+        </LayerGroup>
 
-      <AnimatePresence>
-        {layers.earthquakes && earthquakes.map(eq => (
-          <motion.div
-            key={eq.id}
-            initial={{ opacity: 0, scale: 0 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0 }}
-            className="absolute -translate-x-1/2 -translate-y-1/2"
-            style={{ top: `${eq.y}%`, left: `${eq.x}%` }}
-            title={`${eq.magnitude.toFixed(1)} magnitude: ${eq.place}`}
-          >
-            <div className="relative flex items-center justify-center">
-              <div
-                className="absolute animate-ping rounded-full bg-destructive/50"
-                style={{ width: `${eq.magnitude * 8}px`, height: `${eq.magnitude * 8}px` }}
-              />
-              <div
-                className="rounded-full border-2 border-destructive-foreground bg-destructive"
-                style={{ width: `${eq.magnitude * 3}px`, height: `${eq.magnitude * 3}px` }}
-              />
-            </div>
-          </motion.div>
-        ))}
-      </AnimatePresence>
+        <LayerGroup>
+            {layers.wildfires && wildfires.map(wf => (
+                <Marker key={wf.id} position={[wf.lat, wf.lng]} icon={wildfireIcon}>
+                    <Popup>
+                        Wildfire Hotspot. Brightness: {wf.brightness}K
+                    </Popup>
+                </Marker>
+            ))}
+        </LayerGroup>
 
-      <AnimatePresence>
-        {layers.wildfires && wildfires.map(wf => (
-          <motion.div
-            key={wf.id}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute -translate-x-1/2 -translate-y-1/2"
-            style={{ top: `${wf.y}%`, left: `${wf.x}%` }}
-            title="Wildfire Hotspot"
-          >
-            <div className="relative flex items-center justify-center">
-                <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-amber-300 shadow-[0_0_6px_2px_#f59e0b]" />
-            </div>
-          </motion.div>
-        ))}
-      </AnimatePresence>
+        <LayerGroup>
+            {layers.floods && floodZones.map((zone, i) => (
+                <Polygon 
+                    key={`floodzone-${i}`} 
+                    pathOptions={{ color: 'blue', fillColor: 'blue', fillOpacity: 0.3 }} 
+                    positions={zone.map((p: {lat: number, lng: number}) => [p.lat, p.lng])}
+                >
+                    <Popup>Potential Flood Zone</Popup>
+                </Polygon>
+            ))}
+        </LayerGroup>
+      </MapContainer>
       
+      <AnimatePresence>
+        {layers.rain && (
+           <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 0.2 }}
+            exit={{ opacity: 0 }}
+            className="pointer-events-none absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/subtle-rain.png')] mix-blend-screen" 
+            title="Rainfall"
+          />
+        )}
+      </AnimatePresence>
       <AnimatePresence>
         {layers.wind && windData.map((wind, i) => (
           <motion.div
@@ -110,46 +117,13 @@ export default function MapView({ layers }: MapViewProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 0.6, transition: { delay: i * 0.02 } }}
             exit={{ opacity: 0 }}
-            className="absolute text-background"
+            className="pointer-events-none absolute text-white"
             style={{ top: `${wind.y}%`, left: `${wind.x}%`, transform: `rotate(${wind.rotation}deg)` }}
             title="Wind"
           >
             <Wind style={{width: `${wind.size}px`, height: `${wind.size}px`}} />
           </motion.div>
         ))}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {layers.floods && (
-          <motion.svg
-            width="100%"
-            height="100%"
-            className="absolute inset-0"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            {floodZones.map((zone, i) => (
-              <polygon
-                key={`floodzone-${i}`}
-                points={zone.map((p: {x: number, y: number}) => `${p.x}%,${p.y}%`).join(' ')}
-                className="fill-blue-500/50 stroke-blue-300/70 stroke-[0.5]"
-              />
-            ))}
-          </motion.svg>
-        )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        {layers.rain && (
-           <motion.div 
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.2 }}
-            exit={{ opacity: 0 }}
-            className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/subtle-rain.png')] mix-blend-screen" 
-            title="Rainfall"
-          />
-        )}
       </AnimatePresence>
 
     </div>

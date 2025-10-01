@@ -1,10 +1,3 @@
 {
-  "placeholderImages": [
-    {
-      "id": "map-background",
-      "description": "A dark, stylized world map background.",
-      "imageUrl": "https://images.unsplash.com/photo-1716237637748-8f66588adc00?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxkYXJrJTIwd29ybGQlMjBtYXB8ZW58MHx8fHwxNzU5MzI3OTc0fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "dark world map"
-    }
-  ]
+  "placeholderImages": []
 }
