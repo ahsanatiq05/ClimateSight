@@ -1,7 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Circle, Polygon, LayerGroup } from 'react-leaflet';
-import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import type { MapLayers } from '@/lib/types';
 import { getEarthquakeData } from '@/services/earthquake-service';
@@ -30,12 +29,14 @@ interface MapViewProps {
 }
 
 export default function MapView({ layers }: MapViewProps) {
+  const [isClient, setIsClient] = useState(false);
   const [earthquakes, setEarthquakes] = useState<any[]>([]);
   const [wildfires, setWildfires] = useState<any[]>([]);
   const [floodZones, setFloodZones] = useState<any[]>([]);
   const [windData, setWindData] = useState<any[]>([]);
 
   useEffect(() => {
+    setIsClient(true);
     // Generate positions on client to avoid hydration mismatch
     setEarthquakes(getEarthquakeData());
     setWildfires(getWildfireData());
@@ -49,7 +50,7 @@ export default function MapView({ layers }: MapViewProps) {
     })));
   }, []);
 
-  if (typeof window === 'undefined') {
+  if (!isClient) {
     return <div className="flex h-full w-full items-center justify-center bg-muted">Loading map...</div>;
   }
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   Sidebar,
   SidebarContent,
@@ -14,11 +15,16 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import AlertPanel from "@/components/dashboard/alert-panel";
 import LayerToggles from "@/components/dashboard/layer-toggles";
-import MapView from "@/components/dashboard/map-view";
 import FloodForecast from "@/components/dashboard/flood-forecast";
 import ReportDisasterDialog from "@/components/dashboard/report-disaster-dialog";
 import { Globe, User } from "lucide-react";
 import type { MapLayers } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
+
+const MapView = dynamic(() => import('@/components/dashboard/map-view'), {
+  ssr: false,
+  loading: () => <Skeleton className="h-full w-full" />,
+});
 
 export default function Home() {
   const [layers, setLayers] = useState<MapLayers>({
