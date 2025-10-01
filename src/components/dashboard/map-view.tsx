@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, memo } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Circle, Polygon, LayerGroup } from 'react-leaflet';
 import L from 'leaflet';
 import type { MapLayers } from '@/lib/types';
@@ -28,7 +28,7 @@ interface MapViewProps {
   layers: MapLayers;
 }
 
-export default function MapView({ layers }: MapViewProps) {
+const MapView = memo(function MapView({ layers }: MapViewProps) {
   const [earthquakes, setEarthquakes] = useState<any[]>([]);
   const [wildfires, setWildfires] = useState<any[]>([]);
   const [floodZones, setFloodZones] = useState<any[]>([]);
@@ -123,4 +123,6 @@ export default function MapView({ layers }: MapViewProps) {
 
     </div>
   );
-}
+});
+
+export default MapView;
