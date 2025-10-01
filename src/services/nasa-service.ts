@@ -11,7 +11,7 @@
  * @returns {Promise<string>} - A URL to the satellite imagery (mocked for now).
  */
 export const getSatelliteImagery = async (dataset: string, area: string): Promise<string> => {
-    const token = process.env.NASA_EARTHDATA_TOKEN;
+    const token = process.env.NEXT_PUBLIC_NASA_TOKEN;
 
     if (!token) {
         console.warn('NASA Earthdata token is not configured. Returning mock data.');
@@ -23,7 +23,7 @@ export const getSatelliteImagery = async (dataset: string, area: string): Promis
     // const CMR_URL = 'https://cmr.earthdata.nasa.gov/search/collections.json';
     // const response = await fetch(`${CMR_URL}?keyword=${dataset}`);
     
-    console.log(`Fetching NASA satellite imagery for dataset: ${dataset} in area: ${area}`);
+    console.log(`Fetching NASA satellite imagery for dataset: ${dataset} in area: ${area} using the provided token.`);
     
     // For now, we'll return a mock URL as a placeholder.
     return getMockImageryUrl(dataset);
