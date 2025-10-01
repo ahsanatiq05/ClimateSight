@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, memo } from 'react';
+import { memo } from 'react';
 import { MapContainer, TileLayer, Marker, Popup, Circle, Polygon, LayerGroup } from 'react-leaflet';
 import L from 'leaflet';
 import type { MapLayers } from '@/lib/types';
@@ -29,23 +29,16 @@ interface MapViewProps {
 }
 
 const MapView = memo(function MapView({ layers }: MapViewProps) {
-  const [earthquakes, setEarthquakes] = useState<any[]>([]);
-  const [wildfires, setWildfires] = useState<any[]>([]);
-  const [floodZones, setFloodZones] = useState<any[]>([]);
-  const [windData, setWindData] = useState<any[]>([]);
-
-  useEffect(() => {
-    setEarthquakes(getEarthquakeData());
-    setWildfires(getWildfireData());
-    setFloodZones(getFloodZoneData());
-    
-    setWindData(Array.from({ length: 30 }).map(() => ({
+  const earthquakes = getEarthquakeData();
+  const wildfires = getWildfireData();
+  const floodZones = getFloodZoneData();
+  const windData = Array.from({ length: 30 }).map(() => ({
       x: Math.random() * 100,
       y: Math.random() * 100,
       rotation: Math.random() * 360,
       size: 12 + Math.random() * 20
-    })));
-  }, []);
+  }));
+
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-background">
