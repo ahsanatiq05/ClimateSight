@@ -6,7 +6,7 @@ import type { MapLayers } from '@/lib/types';
 import { getEarthquakeData } from '@/services/earthquake-service';
 import { getWildfireData } from '@/services/wildfire-service';
 import { getFloodZoneData } from '@/services/flood-data-service';
-import { Flame, Waves, Wind } from 'lucide-react';
+import { Wind } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 
@@ -29,15 +29,13 @@ interface MapViewProps {
 }
 
 export default function MapView({ layers }: MapViewProps) {
-  const [isClient, setIsClient] = useState(false);
   const [earthquakes, setEarthquakes] = useState<any[]>([]);
   const [wildfires, setWildfires] = useState<any[]>([]);
   const [floodZones, setFloodZones] = useState<any[]>([]);
   const [windData, setWindData] = useState<any[]>([]);
 
   useEffect(() => {
-    setIsClient(true);
-    // Generate positions on client to avoid hydration mismatch
+    // Data is fetched on the client side
     setEarthquakes(getEarthquakeData());
     setWildfires(getWildfireData());
     setFloodZones(getFloodZoneData());
@@ -49,10 +47,6 @@ export default function MapView({ layers }: MapViewProps) {
       size: 12 + Math.random() * 20
     })));
   }, []);
-
-  if (!isClient) {
-    return <div className="flex h-full w-full items-center justify-center bg-muted">Loading map...</div>;
-  }
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-background">
